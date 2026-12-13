@@ -5,6 +5,12 @@ import { collection, getDocs, query, where, addDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import * as Speech from 'expo-speech';
+import {
+  preloadSoundEffects,
+  playCorrectSound,
+  playWrongSound,
+  playTimerWarningSound,
+} from '../../utils/soundEffects';
 
 interface Question {
   id: string;
@@ -36,6 +42,7 @@ export default function MultipleChoiceScreen({ route, navigation }: any) {
   const [totalDuration, setTotalDuration] = useState(0);
 
   useEffect(() => {
+    preloadSoundEffects();
     return () => {
       Speech.stop();
     };
@@ -133,6 +140,14 @@ export default function MultipleChoiceScreen({ route, navigation }: any) {
     return () => clearInterval(timer);
   }, [timeRemaining, currentIndex]);
 
+  // Efek suara peringatan timer saat waktu tersisa 30 detik atau 10 detik terakhir
+  useEffect(() => {
+    if (loading || gameFinished || questions.length === 0) return;
+    if (timeRemaining === 30 || (timeRemaining <= 10 && timeRemaining > 0)) {
+      playTimerWarningSound();
+    }
+  }, [timeRemaining, loading, gameFinished, questions.length]);
+
   const finishGame = async (finalCorrectCount: number, finalWrongAnswers: any[]) => {
     // Prevent double save
     if (gameFinished) {
@@ -213,6 +228,12 @@ export default function MultipleChoiceScreen({ route, navigation }: any) {
     
     const newScore = isCorrect ? score + 1 : score;
     if (isCorrect) setScore(newScore);
+
+    if (isCorrect) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
     
     setTimeout(async () => {
       const isLastQuestion = currentIndex >= questions.length - 1;

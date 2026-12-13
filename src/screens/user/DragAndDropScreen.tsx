@@ -5,6 +5,12 @@ import { collection, getDocs, query, where, addDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import * as Speech from 'expo-speech';
+import {
+  preloadSoundEffects,
+  playCorrectSound,
+  playWrongSound,
+  playTimerWarningSound,
+} from '../../utils/soundEffects';
 
 interface Item {
   id: string;
@@ -32,6 +38,7 @@ export default function DragAndDropScreen({ route, navigation }: any) {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
+    preloadSoundEffects();
     return () => {
       Speech.stop();
     };
@@ -85,12 +92,16 @@ export default function DragAndDropScreen({ route, navigation }: any) {
       return;
     }
 
+    if (!gameFinished && (timeLeft === 30 || (timeLeft <= 10 && timeLeft > 0))) {
+      playTimerWarningSound();
+    }
+
     const timer = setInterval(() => {
       setTimeLeft(prev => prev - 1);
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [timeLeft, gameStarted]);
+  }, [timeLeft, gameStarted, gameFinished]);
 
   const finishGame = async (finalScoreValue: number, finalWrongAnswers: any[]) => {
     // Prevent double save
@@ -203,6 +214,12 @@ export default function DragAndDropScreen({ route, navigation }: any) {
 
     const newScore = isCorrect ? currentScore + 1 : currentScore;
     if (isCorrect) setScore(newScore);
+
+    if (isCorrect) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
 
     setFeedback(isCorrect ? '✓ Benar!' : '✗ Salah!');
     setTimeout(async () => {

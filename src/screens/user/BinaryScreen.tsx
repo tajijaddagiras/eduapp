@@ -5,6 +5,12 @@ import { collection, getDocs, query, where, addDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../context/AuthContext';
 import * as Speech from 'expo-speech';
+import {
+  preloadSoundEffects,
+  playCorrectSound,
+  playWrongSound,
+  playTimerWarningSound,
+} from '../../utils/soundEffects';
 
 interface Item {
   id: string;
@@ -31,6 +37,7 @@ export default function BinaryScreen({ route, navigation }: any) {
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
+    preloadSoundEffects();
     return () => {
       Speech.stop();
     };
@@ -121,9 +128,12 @@ export default function BinaryScreen({ route, navigation }: any) {
       });
       return;
     }
+    if (!gameFinished && (timeLeft === 30 || (timeLeft <= 10 && timeLeft > 0))) {
+      playTimerWarningSound();
+    }
     const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
     return () => clearInterval(timer);
-  }, [timeLeft, gameStarted]);
+  }, [timeLeft, gameStarted, gameFinished]);
 
   const handleAnswer = async (userAnswer: string) => {
     setDisableButtons(true);
@@ -142,6 +152,12 @@ export default function BinaryScreen({ route, navigation }: any) {
 
     const newScore = isCorrect ? score + 1 : score;
     if (isCorrect) setScore(newScore);
+
+    if (isCorrect) {
+      playCorrectSound();
+    } else {
+      playWrongSound();
+    }
 
     setFeedback(isCorrect ? '✓ Benar!' : '✗ Salah!');
     setTimeout(async () => {

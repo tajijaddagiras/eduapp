@@ -432,9 +432,6 @@ export default function DetailMateriScreen({ route, navigation }: any) {
                 style={!isSpeaking ? { marginLeft: 2 } : {}}
               />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.menuBtn}>
-              <Ionicons name="ellipsis-horizontal" size={24} color="#111827" />
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -683,16 +680,6 @@ const styles = StyleSheet.create({
   audioHeaderBtnActive: {
     backgroundColor: '#dc2626',
     borderColor: '#01190a',
-  },
-  menuBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'transparent',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#01190a', // primary
   },
 
   // Banner Image with neo-shadow

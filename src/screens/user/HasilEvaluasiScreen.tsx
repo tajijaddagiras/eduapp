@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
+import { playFanfareSound } from '../../utils/soundEffects';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -211,10 +212,13 @@ export default function HasilEvaluasiScreen({ navigation, route }: any) {
   };
 
   useEffect(() => {
-    // Jalankan narasi suara secara otomatis setelah animasi muncul
+    // Putar efek suara fanfare MP3 saat skor lulus tampil, lalu jalankan narasi suara
+    if (lulus) {
+      playFanfareSound();
+    }
     const timer = setTimeout(() => {
       playVoiceFeedback();
-    }, 500);
+    }, lulus ? 1400 : 500);
 
     return () => {
       clearTimeout(timer);
