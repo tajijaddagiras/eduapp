@@ -237,7 +237,7 @@ export default function MateriScreen({ navigation }: any) {
       ) : (
         <FlatList
           data={[]}
-          renderItem={null}
+          renderItem={() => null}
           ListHeaderComponent={
             <>
               {/* Modul Baru Section - Ditampilkan di atas */}

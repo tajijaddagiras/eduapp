@@ -55,7 +55,7 @@ export default function DetailMateriScreen({ route, navigation }: any) {
   const isSpeakingRef = useRef(false);
   const activeSentenceIdxRef = useRef<number>(-1);
   const sentenceTimerRef = useRef<any>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const blockYMap = useRef<{ [key: string]: number }>({});
   const lastScrolledBlock = useRef<string>('');
 
